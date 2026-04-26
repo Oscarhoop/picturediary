@@ -1,0 +1,278 @@
+.diary-page {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%, #fef0f8 0%, transparent 70%);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* ── Spine shadow ── */
+.diary-page--left  { box-shadow: inset -5px 0 14px rgba(180, 130, 200, 0.1); }
+.diary-page--right { box-shadow: inset  5px 0 14px rgba(180, 130, 200, 0.08); }
+
+/* ── Pink margin line on left pages ── */
+.diary-page--left::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 50px;
+  width: 1px; height: 100%;
+  background: linear-gradient(180deg, transparent, rgba(220, 130, 180, 0.35) 10%, rgba(220, 130, 180, 0.35) 90%, transparent);
+  pointer-events: none;
+}
+
+/* ── Ruled lines ── */
+.page-lines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 56px 0 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+.page-line {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 10px, rgba(190, 160, 220, 0.22) 10px, rgba(190, 160, 220, 0.22) calc(100% - 10px), transparent calc(100% - 10px));
+}
+
+/* ── Page header ── */
+.page-header {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px 0;
+  margin-bottom: 8px;
+}
+.page-label {
+  font-family: "Caveat", cursive;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(190, 110, 170, 0.7);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.page-date-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(200, 150, 200, 0.3), transparent);
+}
+
+/* ── Interactive wrapper (native event interception boundary) ── */
+.interactive-area {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* ── Photo placeholder ── */
+.photo-placeholder {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 40px);
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  border: 2px dashed rgba(200, 150, 210, 0.45);
+  background: linear-gradient(145deg, #fef5fb 0%, #f5eeff 50%, #eef5ff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.photo-placeholder:hover {
+  border-color: rgba(200, 130, 210, 0.75);
+  box-shadow: 0 4px 20px rgba(190, 130, 210, 0.15);
+}
+
+/* When a photo is loaded, remove dashed border */
+.photo-placeholder--filled {
+  border: none;
+  background: transparent;
+}
+
+/* Actual uploaded photo */
+.photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 6px;
+}
+
+/* Replace hover overlay */
+.photo-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(100, 40, 130, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.25s;
+  border-radius: 6px;
+}
+.photo-placeholder:hover .photo-overlay { opacity: 1; }
+
+.overlay-btn {
+  font-family: "Caveat", cursive;
+  font-size: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.18);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s, transform 0.15s;
+}
+.overlay-btn:hover { transform: scale(1.06); }
+
+.overlay-btn--replace:hover { background: rgba(255,255,255,0.32); }
+
+.overlay-btn--remove {
+  border-color: rgba(255, 140, 160, 0.7);
+  background: rgba(200, 40, 80, 0.25);
+}
+.overlay-btn--remove:hover { background: rgba(200, 40, 80, 0.5); }
+
+/* Hidden file input */
+.file-input-hidden {
+  display: none;
+}
+
+.placeholder-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.placeholder-icon {
+  font-size: 38px;
+  opacity: 0.45;
+  animation: iconPop 3s ease-in-out infinite;
+}
+@keyframes iconPop {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.08); }
+}
+.placeholder-text {
+  font-family: "Caveat", cursive;
+  font-size: 14px;
+  color: rgba(180, 120, 200, 0.6);
+}
+
+/* ── Washi tape strips ── */
+.tape {
+  position: absolute;
+  width: 46px;
+  height: 16px;
+  border-radius: 2px;
+  opacity: 0.8;
+}
+.tape--tl { top: -7px; left: 16px; background: rgba(255, 182, 213, 0.7); transform: rotate(-3deg); }
+.tape--tr { top: -7px; right: 16px; background: rgba(182, 200, 255, 0.7); transform: rotate(3deg); }
+.tape--bl { bottom: -7px; left: 16px; background: rgba(200, 240, 210, 0.7); transform: rotate(2deg); }
+.tape--br { bottom: -7px; right: 16px; background: rgba(255, 220, 182, 0.7); transform: rotate(-2deg); }
+
+/* ── Caption ── */
+.photo-caption {
+  position: relative;
+  z-index: 1;
+  font-family: "Caveat", cursive;
+  font-size: 16px;
+  color: #7a5080;
+  text-align: center;
+  line-height: 1.5;
+  max-width: calc(100% - 44px);
+  padding: 12px 4px 0;
+}
+
+/* ── Decorative heart corner ── */
+.page-heart {
+  position: absolute;
+  font-size: 13px;
+  opacity: 0.3;
+  pointer-events: none;
+}
+.page-heart--tl { top: 14px; left: 14px; }
+.page-heart--tr { top: 14px; right: 14px; }
+
+/* ── Editable caption area ── */
+.caption-area {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 40px);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.caption-pencil {
+  font-size: 13px;
+  padding-top: 3px;
+  flex-shrink: 0;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.caption-area:focus-within .caption-pencil {
+  opacity: 1;
+}
+
+.caption-input {
+  flex: 1;
+  font-family: "Caveat", cursive;
+  font-size: 16px;
+  color: #7a5080;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px dashed rgba(200, 150, 210, 0.35);
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.5;
+  padding: 2px 4px 4px;
+  width: 100%;
+  min-height: 28px;
+  transition: border-color 0.25s;
+  /* Stop OS spell-check underlines clashing with the style */
+}
+
+.caption-input::placeholder {
+  color: rgba(190, 140, 200, 0.4);
+  font-style: italic;
+}
+
+.caption-input:focus {
+  border-bottom-color: rgba(190, 110, 190, 0.65);
+  border-bottom-style: solid;
+}
+
+/* ── Page number ── */
+.page-number {
+  position: absolute;
+  bottom: 12px;
+  font-size: 12px;
+  color: rgba(190, 130, 190, 0.45);
+  font-family: "Dancing Script", cursive;
+}
+.page-number--left  { left: 16px; }
+.page-number--right { right: 16px; }
