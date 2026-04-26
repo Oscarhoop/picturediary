@@ -386,3 +386,21 @@ body::after {
   box-shadow: 0 4px 20px rgba(210, 140, 200, 0.3);
 }
 
+/* ════════════════════════════════════════
+   MOBILE  (max-width: 767px)
+════════════════════════════════════════ */
+@media (max-width: 767px) {
+  .app-shell { gap: 10px; padding: 14px 12px 8px; }
+  .header-title { font-size: 32px; }
+  .header-eyebrow { font-size: 10px; }
+  .closed-book { width: 190px; height: 255px; }
+  .closed-cover-title { font-size: 15px; }
+  .closed-cover-icon { font-size: 32px; }
+  .open-hint { font-size: 14px; }
+  .book-wrapper { filter: drop-shadow(0 6px 20px rgba(160, 80, 200, 0.28)); }
+  .controls { gap: 12px; }
+  .ctrl-btn { padding: 7px 16px; font-size: 13px; }
+  .page-indicator { font-size: 15px; min-width: 60px; }
+  .trademark { font-size: 15px; }
+}
+

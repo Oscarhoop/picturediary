@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
 import HTMLFlipBook from "react-pageflip";
 import DiaryCover from "./components/DiaryCover";
 import DiaryPage from "./components/DiaryPage";
@@ -23,6 +23,14 @@ function App() {
   const [currentPage, setCurrentPage] = useState(0);
   const [captions, setCaptions] = useState<Record<number, string>>(loadCaptions);
   const [images, setImages] = useState<Record<number, string>>({});
+
+  // ── Mobile detection ──────────────────────────────────────────────────────
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   // Landing state — starts closed
   const [isOpen, setIsOpen] = useState(false);
@@ -142,21 +150,21 @@ function App() {
             {/* @ts-expect-error — react-pageflip types lag behind React 19 */}
             <HTMLFlipBook
               ref={bookRef}
-              width={400}
-              height={470}
+              width={isMobile ? 340 : 400}
+              height={isMobile ? 480 : 470}
               size="fixed"
-              minWidth={280}
-              maxWidth={480}
-              minHeight={340}
-              maxHeight={580}
+              minWidth={isMobile ? 280 : 280}
+              maxWidth={isMobile ? 420 : 480}
+              minHeight={isMobile ? 380 : 340}
+              maxHeight={isMobile ? 600 : 580}
               drawShadow
-              flippingTime={750}
-              usePortrait={false}
+              flippingTime={700}
+              usePortrait={isMobile}
               startZIndex={20}
               autoSize
               clickEventForward
               useMouseEvents
-              swipeDistance={30}
+              swipeDistance={20}
               showPageCorners
               startPage={0}
               disableFlipByClick={true}
