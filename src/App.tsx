@@ -20,6 +20,7 @@ function loadCaptions(): Record<number, string> {
 function App() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const bookRef = useRef<any>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [captions, setCaptions] = useState<Record<number, string>>(loadCaptions);
   const [images, setImages] = useState<Record<number, string>>({});
@@ -37,11 +38,22 @@ function App() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+
+
   // Landing state — starts closed
   const [isOpen, setIsOpen] = useState(false);
   const [isOpening, setIsOpening] = useState(false);
-
   const [isClosing, setIsClosing] = useState(false);
+
+  // Re-run nav touch guard whenever diary opens (nav only mounts when isOpen=true)
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const stopTouch = (e: TouchEvent) => e.stopPropagation();
+    nav.addEventListener("touchstart", stopTouch, { passive: true });
+    return () => nav.removeEventListener("touchstart", stopTouch);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   const openDiary = () => {
     setIsOpening(true);
@@ -59,6 +71,11 @@ function App() {
   };
 
   const handleFlip = (e: { data: number }) => setCurrentPage(e.data);
+
+  // Reliable flip helpers — use rAF so the touch/pointer event fully
+  // resolves before react-pageflip processes the flip command.
+  const flipNext = () => requestAnimationFrame(() => bookRef.current?.pageFlip().flipNext());
+  const flipPrev = () => requestAnimationFrame(() => bookRef.current?.pageFlip().flipPrev());
 
   const handleCaptionChange = useCallback((pageNumber: number, value: string) => {
     setCaptions((prev) => {
@@ -193,7 +210,7 @@ function App() {
             </HTMLFlipBook>
           </div>
 
-          <nav className="controls" aria-label="Diary navigation">
+          <nav ref={navRef} className="controls" aria-label="Diary navigation">
             {currentPage === 0 ? (
               <button id="btn-cover" className="ctrl-btn ctrl-btn--cover"
                 onPointerUp={(e) => { e.preventDefault(); closeDiary(); }}
@@ -203,14 +220,14 @@ function App() {
               </button>
             ) : (
               <button id="btn-prev" className="ctrl-btn"
-                onPointerUp={(e) => { e.preventDefault(); bookRef.current?.pageFlip().flipPrev(); }}
-                onClick={() => bookRef.current?.pageFlip().flipPrev()}
+                onPointerUp={(e) => { e.preventDefault(); e.stopPropagation(); flipPrev(); }}
+                onTouchEnd={(e) => { e.preventDefault(); e.stopPropagation(); flipPrev(); }}
                 aria-label="Previous page">‹ Prev</button>
             )}
             <span className="page-indicator">{pageLabel}</span>
             <button id="btn-next" className="ctrl-btn"
-              onPointerUp={(e) => { e.preventDefault(); bookRef.current?.pageFlip().flipNext(); }}
-              onClick={() => bookRef.current?.pageFlip().flipNext()}
+              onPointerUp={(e) => { e.preventDefault(); e.stopPropagation(); flipNext(); }}
+              onTouchEnd={(e) => { e.preventDefault(); e.stopPropagation(); flipNext(); }}
               aria-label="Next page">Next ›</button>
           </nav>
         </>
