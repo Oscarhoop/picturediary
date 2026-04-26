@@ -27,7 +27,12 @@ function App() {
   // ── Mobile detection ──────────────────────────────────────────────────────
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768);
+    const onResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      // Reset page counter when layout mode changes
+      setCurrentPage(0);
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -157,15 +162,15 @@ function App() {
               maxWidth={isMobile ? 420 : 480}
               minHeight={isMobile ? 380 : 340}
               maxHeight={isMobile ? 600 : 580}
-              drawShadow
-              flippingTime={700}
+              drawShadow={!isMobile}
+              flippingTime={isMobile ? 350 : 700}
               usePortrait={isMobile}
               startZIndex={20}
               autoSize
               clickEventForward
               useMouseEvents
               swipeDistance={20}
-              showPageCorners
+              showPageCorners={!isMobile}
               startPage={0}
               disableFlipByClick={true}
               className="flip-book"
@@ -191,17 +196,20 @@ function App() {
           <nav className="controls" aria-label="Diary navigation">
             {currentPage === 0 ? (
               <button id="btn-cover" className="ctrl-btn ctrl-btn--cover"
+                onPointerUp={(e) => { e.preventDefault(); closeDiary(); }}
                 onClick={closeDiary}
                 aria-label="Back to cover">
                 📖 Cover
               </button>
             ) : (
               <button id="btn-prev" className="ctrl-btn"
+                onPointerUp={(e) => { e.preventDefault(); bookRef.current?.pageFlip().flipPrev(); }}
                 onClick={() => bookRef.current?.pageFlip().flipPrev()}
                 aria-label="Previous page">‹ Prev</button>
             )}
             <span className="page-indicator">{pageLabel}</span>
             <button id="btn-next" className="ctrl-btn"
+              onPointerUp={(e) => { e.preventDefault(); bookRef.current?.pageFlip().flipNext(); }}
               onClick={() => bookRef.current?.pageFlip().flipNext()}
               aria-label="Next page">Next ›</button>
           </nav>
